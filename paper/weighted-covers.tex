@@ -1,0 +1,901 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=26mm,bottom=28mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\hypersetup{pdftitle={Polynomial weights for restricted residue covers},pdfauthor={Iulian Robert Andrei}}
+\definecolor{ink}{HTML}{123547}
+\definecolor{accent}{HTML}{096960}
+\definecolor{teal}{HTML}{096960}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{Restricted residue covers}}
+\fancyhead[R]{\small\color{ink}Iulian Robert Andrei}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\spn}{\mathrm{span}}
+\newcommand{\bit}{\ell}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\sep}{\enspace$\cdot$\enspace}
+\newcommand{\Sref}[1]{\S\ref{#1}}
+\setlength{\parskip}{3pt plus 0.9pt minus 0.8pt}
+\setlength{\parindent}{1.15em}
+\setlength{\emergencystretch}{1.6em}
+\renewcommand{\arraystretch}{1.12}
+\allowdisplaybreaks
+\raggedbottom
+\DeclareMathOperator{\rad}{rad}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\1}{\mathrm{1}}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\ph}{\varphi}
+\newcommand{\negl}{o_{\Prob}(1)}
+\newcommand{\dlt}{\mathop{\longrightarrow}\limits^{\mathrm d}}
+\newcommand{\wt}{\widetilde}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\MH}{\widehat M}
+\newcommand{\tht}{\vartheta}
+\newcommand{\sL}{s_L}
+\newcommand{\q}{Q_{c,q}}
+\newcommand{\Xq}{Q_{c,q}(X)}
+\newcommand{\Kcmp}{k\asymp L}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\vph}{\varphi}
+\newcommand{\ind}{\mathrm{1}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\law}{\mathcal L}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\Ts}{\mathcal T}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\dnn}{D_{n,k}}
+\newcommand{\Rnk}{R(n,k)}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\epssmall}{\eta}
+\newcommand{\vv}{\mathcal V}
+\newcommand{\eeh}[1]{e\left(#1\right)}
+\numberwithin{equation}{section}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\sffamily\color{accent}\textbf{NUMBER THEORY}\hfill 26 December 2026}\par
+\vspace{2pt}\hrule height .6pt
+\vspace{12pt}
+{\raggedright\LARGE\bfseries\color{ink}Polynomial weights for restricted residue covers\par}
+\vspace{10pt}
+\noindent{\large Iulian Robert Andrei}\par
+\noindent{\small Independent researcher, Bucharest, Romania\\
+\href{mailto:andreiiulianrobert@gmail.com}{andreiiulianrobert@gmail.com}\sep
+\href{https://github.com/IulianRobert94}{github.com/IulianRobert94}}\par
+\vspace{12pt}
+
+\noindent\textbf{Abstract.}
+
+Bui, Naprienko, Pratt and Zaharescu asked whether the first length admitting a restricted residue cover of weight $B$ has polynomial growth. We prove that it lies between $B^2$ and $2\lceil B^{24/5}\rceil$ for all large $B$. For small fixed $b>0$, the fraction of $k\in(K,2K]$ without a cover of weight $\lfloor K^b\rfloor$ is $b+o(b)$ in the iterated limit. We identify the first two corrections using the joint law of prime-factor counts at consecutive integers. In the opposite direction, for almost every $k$, every $\binom nk$ with $n>k$ has a divisor in $(n k^{-1/e-o(1)},n]$. The proof counts deficiencies near either endpoint at each length scale, retaining prime factors for use there. A separate elementary proof in Lean verifies a polynomial bound with a larger exponent. Using the analytic estimates of the same authors gives infinitely many binomial coefficients with no divisor in $(2n k^{-5/24},n]$ for $k\asymp\sqrt{\log\log n}$.
+
+\section{The covering problem}\label{sec:problem}
+
+We use the definition of Bui, Naprienko, Pratt and Zaharescu \cite[Definition~5.3]{BNPZ}. For an integer $k\ge2$ choose a nonempty set $T$ of primes at most $k$ and an integer $a_p$ for each $p\in T$ with
+\begin{equation}\label{eq:legal}
+ k\bmod p<a_p<p.
+\end{equation}
+For $1\le j\le k$ put
+\[
+ z_T(j)=\frac{j}{\prod_{p\in T}p^{v_p(j)}}, \qquad
+ C_T(j)=z_T(j)\prod_{\substack{p\in T\\j\equiv a_p\bmod p}}p .
+\]
+This is a cover of weight $B$ if $C_T(j)\ge B$ throughout $1\le j\le k$. Write $m(B)$ for the least $k$ admitting such a cover. We take $B$ to be an integer at least two.
+
+The earlier bound $m(B)\le B^{O(B)}$ follows from \cite[Proposition~5.5]{BNPZ}, which gives at least $K^{1-o(1)}$ choices of $k$ in a dyadic interval at weight of order $\log K/\log\log K$. Remark~5.4 of that paper raises the possibility that $m(B)\le B^{O(1)}$.
+
+\begin{theorem}\label{th:poly}
+For all sufficiently large integers $K$, at least $cK$ integers $K<k\le2K$ admit a cover of weight $\lfloor K^{5/24}\rfloor$, with $c>0$ absolute. Consequently, for every sufficiently large integer $B$,
+\[
+                 B^2\le m(B)\le 2\lceil B^{24/5}\rceil.
+\]
+\end{theorem}
+
+Indeed, take $K=\lceil B^{24/5}\rceil$ and use monotonicity in the required weight. For the lower bound, $C_T(1)$ is a product of distinct primes dividing $k$ by \eqref{eq:legal}, and $C_T(k)=z_T(k)$. Hence $C_T(1)C_T(k)\mid k$.
+
+\begin{theorem}\label{th:dense}
+Write $E_K(b)$ for the fraction of integers in $(K,2K]$ without a cover of weight $\lfloor K^b\rfloor$. For all sufficiently small fixed $b>0$,
+\[
+ -\log(1-b)\le\liminf_{K\to\infty}E_K(b)
+ \le\limsup_{K\to\infty}E_K(b)
+ \le-\log(1-b)+O\big(b^2\log(1/b)\big).
+\]
+In particular $\lim_{b\downarrow0}\limsup_{K\to\infty}|E_K(b)/b-1|=0$.
+\end{theorem}
+
+Theorem~\ref{th:capacity} gives an upper limit $1/e$ on the exponent of the weight available for a positive proportion of columns. It also applies directly to the divisor problem. In Appendices~\ref{app:secondary}--\ref{app:transfer} we compute the terms of size $b^2\log(1/b)$ and $b^2$ in the exceptional proportion, and show that the same expansion holds for the proportion of columns in which every $\binom nk$ with $n>k$ has a divisor in $(n/\lfloor K^b\rfloor,n]$.
+
+\subsection*{Background and method}
+
+The cover of weight two arises in Schinzel's work \cite{Sch} on divisors of binomial coefficients. The eventual statement for weight two at every $k$ other than a prime power has a Lean proof by Cameron-Lyons \cite{CL}. Our use of the distance $\min(j,k-j)$ and of an auxiliary class containing many primes near $k$ is related to the construction there. The weight formalism and its application to Erd\H{o}s and Graham's problem come from \cite{BNPZ}. The question here is how fast the weight itself can grow.
+
+A prime assigned to a nonzero class covers all positions in that class if it exceeds $B$. Assigning it can harm only multiples of that prime. Our first assignments use distinct prime factors of $k-i$ to cover the positions $j<B$, retaining enough weight at $k-i$. We then repair the remaining positions in order of distance from the nearer endpoint. Counting the first two assigned factors of a deficient integer suffices, even at polynomial weight. A second proof in Appendix~\ref{app:lean} establishes the polynomial bound in Lean using only elementary estimates.
+
+\section{Distribution estimates}\label{sec:ls}
+
+Write $\mathcal P(a,b)$ for the primes $K^a<p\le K^b$, with fixed $0<a<b$. We write $\omega_{\mathcal R}(u)$ for the number of distinct primes in $\mathcal R$ dividing $u$. By the prime number theorem and partial summation,
+\begin{equation}\label{eq:mertens}
+ \sum_{p\in\mathcal P(a,b)}\frac1p=\log(b/a)+o(1).
+\end{equation}
+All implied constants may depend on the fixed exponents in use. We include the elementary estimates we need from the large sieve.
+
+\begin{lemma}\label{lem:ls}
+Let $\theta_\nu$ be points modulo one separated by at least $\delta>0$ in circular distance, and let $I$ be an interval of $N$ consecutive integers. For $e(t)=\exp(2\pi\ii t)$ we have
+\[
+ \sum_\nu\left|\sum_{n\in I}b_n e(n\theta_\nu)\right|^2
+ \le (\delta^{-1}+4\pi N)\sum_{n\in I}|b_n|^2 .
+\]
+The dual inequality, interchanging $\nu$ and $n$, holds with the same constant.
+\end{lemma}
+\begin{proof}
+Shift $I$ to begin at zero, which does not change absolute values, and denote the resulting trigonometric polynomial by $F$. On each arc of length $\delta$ centred at $\theta_\nu$, $|F(\theta_\nu)|^2$ is at most the average of $|F|^2$ on the arc plus the integral of $2|FF'|$ there. Sum over the disjoint interiors, use Cauchy--Schwarz and Parseval, and note that $\|F'\|_2\le2\pi N\|F\|_2$. Taking adjoints gives the dual version.
+\end{proof}
+
+\subsection*{Parameters}
+
+We give one criterion that works in both theorems. All exponent parameters below are fixed before $K\to\infty$. We use either row of the following table, taking $b$ sufficiently small in the second row.
+\[
+\begin{array}{c|ccccc}
+ & b & \lambda & u & v & a\\ \hline
+ \text{positive proportion} & 5/24 & .2085 & .2086 & .2087 & .209\\
+ \text{small weight} & b & 1.1b & 1.2b & 1.3b & 2b
+\end{array}
+\]
+Decimals in exponent choices are exact. Put
+\[
+  B=\lfloor K^b\rfloor,\quad D=\lfloor K^\lambda\rfloor,\quad
+  H=\lfloor K^{.46}\rfloor,\qquad
+  \mathcal P_*=\mathcal P(u,v),\quad\mathcal R=\mathcal P(.48,.49).
+\]
+In particular
+\begin{equation}\label{eq:margins}
+  b<\lambda<u<v<a<.22,\qquad
+  2u>b+v,\quad v-u<.02,\quad b+v<.46.
+\end{equation}
+All $O$ and $\gg$ constants in the construction may depend on the row, including the fixed $b$.
+
+\begin{lemma}\label{lem:middle}
+Outside an exceptional set of $o(K)$ integers $k\in(K,2K]$, the following holds for every $L=2^jD\le4H$, $j\ge0$. There are $\gg L$ distinct $r\in\mathcal R$ with $i=k\bmod r$ in $[L/3,L/2]$ and $r^2\nmid k-i$. Their residues $k\bmod r$ take $\gg L$ distinct values.
+\end{lemma}
+\begin{proof}
+Let $\mathcal I$ consist of the integers in this interval. For large $K$, $r>4H$ for all $r\in\mathcal R$. First ignore the restriction on $r^2$. The count of the primes with the indicated remainder, less
+$|\mathcal I|\sum_{r\in\mathcal R}r^{-1}$, equals
+\[
+ \sum_{r\in\mathcal R}\sum_{h=1}^{r-1} c_r(h)e(hk/r),
+ \qquad
+ c_r(h)=\frac1r\sum_{i\in\mathcal I}e(-hi/r).
+\]
+By orthogonality the sum of squared coefficients for each $r$ is at most $|\mathcal I|/r$. The frequencies are distinct and separated by $K^{-.98}$. The dual estimate of Lemma~\ref{lem:ls} and \eqref{eq:mertens} give a sum of squares over $k$ of order $O(KL)$. The subtracted term is $\gg L$, so at most $O(K/L)$ choices fail the first assertion. This sums to $O(K/D)$. Each residue $i$ represents at most two such primes since three would have product exceeding $k-i$. Finally discard $k$ with $r^2\mid k-i$ for some $r\in\mathcal R$ and $0\le i\le2H$. There are at most
+\[
+  (2H+1)\sum_{r\in\mathcal R}(K/r^2+1)\ll H(K^{.52}+K^{.49})=o(K)
+\]
+of them. This proves both assertions.
+\end{proof}
+
+\begin{lemma}\label{lem:top}
+For all but $o(K)$ integers $k\in(K,2K]$, we can assign legal classes to distinct primes in $\mathcal P_*$, using at most $O(B\log K)$ primes, each satisfying
+\[
+               p/4\le k\bmod p\le p/2.
+\]
+For every $Y=2^jH\le k/2$, $j\ge0$, these classes together cover at least
+\begin{equation}\label{eq:top}
+                \gg YK^{b-v}/\log K
+\end{equation}
+distinct primes in $(k-Y/2,k]$.
+\end{lemma}
+\begin{proof}
+For most $k$ at least a fifth of the primes in $\mathcal P_*$ satisfy the displayed remainder condition. If their total number before the restriction is $U$, the count has mean $U/4+o(U)$ and variance $O(U)+o(U^2)$. Indeed for different primes $p,p'$ the joint frequency differs from the product of the two allowed proportions by $O(pp'/K)$, by the Chinese remainder theorem. Apply Chebyshev's inequality.
+
+For most $k$ all the indicated intervals contain $\gg Y/\log K$ primes simultaneously, by Guth and Maynard \cite[Corollary~1.4]{GM}. To see the uniformity, first consider $Y\le K^{.98}$. Write $x=k-\lfloor Y/2\rfloor$ and use their estimate for $x$ in either of $[K/2,K]$, $[K,2K]$, with integer lengths $\lfloor Y/2\rfloor$. The $O(\log K)$ exceptional sets have sum $o(K)$ by their exponential saving in $(\log K)^{1/4}$. For $Y>K^{.98}$ partition into intervals of length $\lfloor K^{.9}\rfloor$, omitting a final remainder, and apply \cite[Corollary~1.3]{GM} to every complete interval.
+
+Fix a $k$ with both properties. At one scale consider a subset $\mathcal Q$ of $M\gg Y/\log K$ of the indicated primes. Write $M_{p,c}$ for its count in class $c$ modulo $p$. Orthogonality and Lemma~\ref{lem:ls} give
+\[
+ \sum_{p\in\mathcal P_*}
+     p\sum_{c\bmod p}(M_{p,c}-M/p)^2
+    =\sum_{p\in\mathcal P_*}\sum_{h=1}^{p-1}
+         \left|\sum_{q\in\mathcal Q}e(hq/p)\right|^2
+    \ll YM
+\]
+since $K^{2v}=o(H)$. Each prime satisfying the remainder condition has at least $p/3$ legal classes. If none contains $M/(2p)$ or more elements, its contribution is at least $M^2/12$. Only $O(Y/M)=O(\log K)$ primes can have this defect.
+
+At each scale choose up to $B$ fresh primes $p$, assigning each a legal class with at least $M/(2p)$ elements of the remaining set at this scale. Stop if half the original set at that scale has been covered. There are enough fresh choices throughout, since $U\gg K^v/\log K$ and over all scales we use $O(B\log K)=o(U)$ primes. If we do not stop early, the $B$ classes together cover $\gg BY/(K^v\log K)$ primes. This proves \eqref{eq:top} in either case.
+\end{proof}
+
+\section{A sufficient condition at the endpoint}\label{sec:construction}
+
+Set $z=K^a$. For a positive integer $m$ let $S_z(m)$ denote the full part of $m$ supported on primes up to $z$, and let $w_z(m)$ count distinct prime factors larger than $z$. Define
+\[
+        h(m)=\max\{0,w_z(m)-\1_{S_z(m)<B}\}.
+\]
+Thus $h(m)$ is the number of large factors we may use once each while keeping enough weight at $m$. If the small part falls short, we retain one large prime whenever one exists.
+
+\begin{proposition}\label{prop:record}
+For either row of parameters, apart from $o(K)$ exceptions every $k\in(K,2K]$ satisfying
+\begin{equation}\label{eq:record}
+             \sum_{0\le i<j} h(k-i)\ge j
+                      \qquad(1\le j<B)
+\end{equation}
+has a cover of weight $B$.
+\end{proposition}
+
+\begin{proof}
+Fix $k$ satisfying \eqref{eq:record} and Lemmas~\ref{lem:middle} and~\ref{lem:top}. A deficient $j$ is a position with $C_T(j)<B$. Write
+$t(j)=\min(j,k-j)$. All assigned primes exceed $B$, so once $j$ is hit by an assigned class it is covered permanently. Adding any prime can only create deficiencies at its multiples.
+
+\subsection*{First assignments}
+
+Use the classes from Lemma~\ref{lem:top}. None of their primes divides $k-i$ for $0\le i<B$, since its remainder at $k$ is at least $p/4>B$. For each $0\le i<B-1$ list the $h(k-i)$ available large prime factors of $k-i$ according to the reservation rule above. These lists are disjoint since the primes exceed $B$. For $1\le j<B$, in increasing order, choose a fresh prime $p$ from the lists with indices $i<j$. The condition \eqref{eq:record} guarantees a choice. Assign it the class $j$, legal since $k\bmod p=i<j<p$. Call the total set assigned so far $T_0$, of size $O(B\log K)$.
+
+All $j<B$ are covered directly. Every $k-i$, $0\le i<B$, retains weight at least $B$. Indeed no chosen prime from another list can divide $k-i$. If its small part is insufficient then it retains an unassigned prime larger than $z$, because $k-i>B$. Every deficient $j$ is therefore a multiple of a prime in $T_0$, with $t(j)\ge D$. At the lower end all these primes exceed $K^u$. At the upper end the last multiple of each prime from the lists is protected, and for a prime of $\mathcal P_*$ the last multiple has distance at least $p/4>D$ for large $K$.
+
+More precisely, for $D\le L\le 4H$ the number of multiples of $T_0$ with $t(j)<2L$, excluding $k-i$ for $0\le i<B$, is
+\begin{equation}\label{eq:localcount}
+               O(L |T_0| K^{-u})=o(L).
+\end{equation}
+Here and below a multiple of a set means a multiple of at least one member. Each listed prime contributes $O(L/p)$ since we may omit its last multiple. Each prime from $\mathcal P_*$ also contributes $O(L/p)$ by the remainder condition, even counting its last multiple.
+
+\subsection*{Assignments near the ends}
+
+Process $L=D,2D,4D,\ldots$ up to $4H$. For each initially deficient $j$ with $L\le t(j)<2L$ give a fresh prime $r\in\mathcal R$ with $i=k\bmod r$ in $[L/3,L/2]$. Require all chosen $i$ to be distinct and $k-i$ to be prime to the product of $T_0$. Lemma~\ref{lem:middle} supplies $\gg L$ distinct residues. The forbidden ones from $T_0$ number $o(L)$ by \eqref{eq:localcount}, since $L/3>B$. The initially deficient positions through this scale also number $o(L)$ by the same estimate, so there are enough choices. Each $r$ is automatically outside $T_0$.
+
+Assign $r$ the class $j\bmod r$. If $j=t(j)$ then $i<j<r$. At the other end the class is $r+i-t(j)$, again strictly between $i$ and $r$, since $r>10H$ for large $K$. Write $T_1$ for these new primes. We have
+\[
+                        |T_1|\ll H |T_0| K^{-u}.
+\]
+The last multiple $k-i$ of every $r\in T_1$ retains weight at least $B$. It has no factor from $T_0$, nor from $T_1$ other than $r$ since the indices are distinct and less than every such prime. Since $r^2\nmid k-i$ by Lemma~\ref{lem:middle}, the retained part is $(k-i)/r\gg K^{.51}$. Every other positive multiple of $r$ in our interval is at distance at least $r$ from both ends. Consequently no deficiency remains below level $4H$.
+
+\subsection*{Remaining assignments}
+
+For each $Y=2^jH\le k/2$ count deficiencies with $Y\le t<2Y$, where $t=t(j')$ for a position $j'$. Those divisible by a prime of $T_1$ number $O(Y |T_1|K^{-.48})$, since each last multiple is protected. Every other deficiency has $z_{T_0}(j')<B$. For any set of assigned primes $T$,
+\begin{equation}\label{eq:bad}
+      z_T(j')<B\quad\Longrightarrow\quad
+      j'=b'\prod_{p\in T}p^{v_p(j')},\qquad 1\le b'<B.
+\end{equation}
+If at most one $T_0$ factor occurs with multiplicity, the total number is $O(B(1+|T_0|))$. Otherwise two factors, possibly identical, give a divisor $pp'>K^{2u}$. Counting their multiples in the two intervals contributes at most $O(|T_0|^2(1+YK^{-2u}))$.
+
+In total, the count at this scale is
+\[
+ \ll YK^{b-u-.02}\log K + K^{2b}\log^2 K+
+     YK^{2b-2u}\log^2 K
+      =o(YK^{b-v}/\log K)
+\]
+uniformly by \eqref{eq:margins} and $Y\ge H$. The saving is a fixed power of $K$ up to logarithms. Processing $Y$ in increasing order, all previous choices together with this count are still $o(YK^{b-v}/\log K)$.
+
+By Lemma~\ref{lem:top} we may assign each such position a fresh prime $q$ in $(k-Y/2,k]$ already covered by one of the classes at $\mathcal P_*$. It is outside $T_0\cup T_1$. Indeed the small primes are below $k/2$ and no prime above $k/2$ can be used from the initial lists, since its last multiple would retain only one after division by this prime. Give $q$ the class $j'$. This is legal since $k-q<Y\le t$ and $j'\le k-Y<q$. The sole multiple of $q$ is $q$ itself, already covered permanently. This proves the proposition.
+\end{proof}
+
+\section{A positive proportion of lengths}\label{sec:records}
+
+We use the first row of the parameter table. The mean of $w_z(m)$ for $K<m\le 2K$ is
+$\log(1/a)+o(1)$ by summing $1/p$ for $z<p\le2K$ with total rounding error $O(1/\log K)$. To estimate the cost of retaining primes, let $\Phi(x,z)$ count positive integers at most $x$ with no prime factor $\le z$. We use Buchstab's asymptotic \cite[Theorem~3.8, p.~42]{Ford}
+\[
+ \Phi(x,z)=\frac{x}{\log z}
+   \left(\omega\left(\frac{\log x}{\log z}\right)+o(1)\right),
+\]
+uniformly as $z\to\infty$ when the argument lies in a fixed compact subinterval of $(1,\infty)$. A convention using prime factors $<z$ gives the same estimate, by altering the cutoff by at most one. Since $B<z$, the exact number of $m$ with $S_z(m)<B$ is
+\begin{equation}\label{eq:phi}
+             \sum_{1\le j<B}\big(\Phi(2K/j,z)-\Phi(K/j,z)\big).
+\end{equation}
+
+For convenience we prove the bound $\omega(t)\le .565$ for $t\ge3$. We use $t\omega(t)=1$ on $[1,2]$ and $(t\omega(t))'=\omega(t-1)$ for $t>2$. On $[2,3]$,
+\[
+ \omega(t)=\frac{1+\log(t-1)}t\le .568.
+\]
+Indeed the tangent for the logarithm at $7/4$ gives this using $\log(7/4)<.56$. On $[2,2.1]$ one even has $\omega(t)\le(t-1)/t\le .524$. Thus on $[3,3.1]$ we have $t\omega(t)\le1+\log2+.524(t-3)<.565t$, and on $[3.1,4]$,
+\[
+ t\omega(t)\le1+\log2+.568(t-3)-.0044<.565t.
+\]
+The bound propagates on all successive unit intervals by the differential equation.
+
+Both arguments in the differences in \eqref{eq:phi} exceed $3$, and they differ by $O(1/\log K)$. By uniform continuity and the harmonic sum the proportion with $S_z(m)<B$ is at most $.565 b/a+o(1)$. Therefore
+\[
+  \frac1K\sum_{K<m\le2K} h(m)
+   \ge \log(1/.209)-.565\,\frac{5/24}{.209}+o(1)>1.002
+\]
+for large $K$. For example, $\log(1000/209)>1.5654$ by summing the first sixteen terms of $2\sum_{j\ge0} (791/1209)^{2j+1}/(2j+1)$.
+
+Take partial sums of $h(m)-1$ from the beginning of the interval, starting at zero. They end above $.002K$, and each step is bounded above by four since $z^5>2K$ for large $K$. Thus there are $\gg K$ strict record highs. At each record $k$ after the first $B$ positions, subtracting the partial sum at $k-j$ gives \eqref{eq:record}. Proposition~\ref{prop:record} proves Theorem~\ref{th:poly}.
+
+\section{How often the construction fails at small exponents}\label{sec:almost}
+
+Take the second row, with $b$ fixed and sufficiently small. In this section the constants in bounds on limiting proportions are absolute. Put $W=\log(1/b)$. For any $k$ divisible by a prime $p>2K/B$, the endpoint argument rules out a cover. If $p$ is used then $z_T(k)\le k/p<B$, and otherwise $C_T(1)\mid k/p$. No $k$ has two such prime factors. Their proportion is $-\log(1-b)+o(1)$ by summing $1/p$ and allowing a rounding error of $O(1/\log K)$.
+
+We bound the failure rate of \eqref{eq:record}. Among $K<m\le2K$,
+\begin{equation}\label{eq:zero}
+        \frac{\#\{m:h(m)=0\}}{K}
+             \le -\log(1-b)+O(b^2)+o(1).
+\end{equation}
+Indeed multiples of squares of primes larger than $z=K^{2b}$ contribute $o(K)$. Apart from them, $h(m)=0$ implies either $m$ is $z$-smooth or $m$ has a prime factor exceeding $K/B$. The latter case has proportion at most $-\log(1-b)+o(1)$ as before. For the former put $U(m)=\sum_{p\le z,\ p\mid m}\log p$. The extra logarithmic mass from repeated powers has bounded mean, since $\sum_p\sum_{j\ge2}(\log p)/p^j<\infty$ and a divisor $d$ occurs at most $2K/d$ times. Thus outside $o(K)$ exceptions any smooth $m$ has $U(m)\ge(\log K)/2$. The mean square of $U(m)$ is
+\[
+  \ll \left(\sum_{p\le z}\frac{\log p}p\right)^2+
+          \sum_{p\le z}\frac{(\log p)^2}p\ll \log^2 z
+\]
+by counting multiples of pairs of distinct primes and handling the diagonal separately. This proves \eqref{eq:zero}.
+
+\begin{lemma}\label{lem:pair}
+Among $K<m\le2K$, the proportion with $h(m-c_1)=0$ and $h(m-c_2)\le1$ for any two fixed distinct shifts in $\{0,\ldots,7\}$ is $O(b^2W)+o(1)$. For any three distinct shifts in that set, the proportion for which all three values of $h$ are at most one is $O(b^3W^3)+o(1)$.
+\end{lemma}
+
+\begin{proof}
+Put $\mathcal A=\mathcal P(2b,.01)$ and discard $o(K)$ integers at which one of the shifted numbers has a repeated prime factor above $z$. If $h(m-c)=0$, then $m-c$ has no prime divisor in $\mathcal A$. Indeed, if it has such a divisor, that is its only prime factor above $z$ and the remaining part is less than $B$, impossible by size. If $h(m-c)\le1$, it has at most one prime divisor in $\mathcal A$. Otherwise there would be just two prime factors above $z$ and the whole integer would be below $BK^{.02}$.
+
+It suffices to bound the number of $m$ such that at most $s$ primes in $\mathcal A$ divide $\prod_{i=1}^r(m-c_i)$, for $(r,s)=(2,1),(3,3)$. Fix these primes and, for each, fix the index $i$ where it divides the corresponding factor. This puts $m$ in a progression modulo their product $R\le K^{.03}$. In the new integer variable there are $N\asymp K/R$ positions. At every remaining prime $p\in\mathcal A'$ we must avoid $r$ distinct classes.
+
+Here is the upper sieve bound in this setting. Write $M$ for the count of survivors and $\mathcal D$ for the squarefree products of primes in $\mathcal A'$, including one. Lemma~\ref{lem:ls} gives
+\[
+  M^2\sum_{\substack{d\in\mathcal D\\d\le K^{.2}}}
+       \prod_{p\mid d}\frac{r}{p-r}
+     \ll (K^{.4}+N)M.
+\]
+Indeed at each $p$ take the function equal to one away from the forbidden classes and $1-p/r$ on them. Its mean is zero and its mean square is $(p-r)/r$. For $d\in\mathcal D$ take the product over $p\mid d$. This has value one on survivors, and its Fourier expansion is supported on reduced fractions with denominator $d$ by the Chinese remainder theorem. The sum of squared Fourier coefficients is the product of the mean squares. Summing the expansion over survivors and applying Cauchy--Schwarz gives the contribution on the left as a lower bound for the corresponding sum of squared exponential sums. The frequencies for all these $d$ are separated by at least $K^{-.4}$.
+
+The untruncated sum of weights is $\prod_{p\in\mathcal A'}(1-r/p)^{-1}\gg b^{-r}$ by \eqref{eq:mertens}. Under the normalized weights, the mean of $\log d$ is
+\[
+          r\sum_{p\in\mathcal A'}\frac{\log p}p\le .04\log K
+\]
+for large $K$, by partial summation. Thus truncating at $K^{.2}$ retains at least half the mass. We obtain $M\ll b^r K/R$. Summing over the fixed primes and their at most $r^s$ labelings costs
+$O((1+\sum_{p\in\mathcal A}p^{-1})^s)=O(W^s)$ on the factor $1/R$. This proves both estimates.
+\end{proof}
+
+We pass from short patterns to all prefixes at once. Ignore the first $B+8$ positions. Failure at $j=1$ is covered by \eqref{eq:zero}. For $j=2,3$ a failing interval contains both a zero and a different position with $h\le1$. These endpoints have proportion $O(b^2W)+o(1)$ by Lemma~\ref{lem:pair}.
+
+For each remaining failing endpoint choose a failing length $j\ge4$. More than $j/2$ of the positions have $h\le1$. Partition the interval into consecutive pieces of length eight, with at most one shorter piece. In each piece count consecutive triples in the ordered list of positions with $h\le1$, allowing overlaps. The total number of triples is at least
+\[
+           \lfloor j/2\rfloor+1-2\lceil j/8\rceil\ge j/9
+                \qquad(j\ge4).
+\]
+Let $V(m)$ count triples of positions in $[m-7,m]$ ending at $m$ with all three values of $h$ at most one. Every such failing interval has $\sum V(m)\ge j/9$. Choose the largest remaining failing endpoint and discard the whole associated interval. Repeat with remaining endpoints. The intervals are disjoint and cover all these endpoints. Hence the number of covered integers is at most $9\sum_{K<m\le2K}V(m)$. The triple estimate makes the corresponding upper proportion $O(b^3W^3)+o(1)$. With \eqref{eq:zero} and Proposition~\ref{prop:record} this proves Theorem~\ref{th:dense}.
+
+\section{Consequences for binomial coefficients}\label{sec:bin}
+
+The first consequence is the progression construction of \cite[proof of Theorem~5.1]{BNPZ}. We give it to specify exactly what is obtained before invoking the analytic part of that paper.
+
+\begin{corollary}\label{cor:prog}
+For each $k$ with a cover of weight $B$, there is a progression of $n$ modulo $N_k=\prod_{p\le k}p^{\lfloor\log k/\log p\rfloor+1}$ and fixed $g_0,\ldots,g_{k-1}\ge B$ of product $k!$ such that for every $n>k$ in the progression,
+\[
+ g_i\mid n-i,\qquad
+ \binom nk=\prod_{i=0}^{k-1}\frac{n-i}{g_i},\qquad
+ \gcd\left(\binom nk,k!\right)=1 .
+\]
+\end{corollary}
+\begin{proof}
+Put $e_p=\lfloor\log k/\log p\rfloor+1$. For $p\le k$ require
+\[
+  n\equiv\begin{cases}
+     k & (p\notin T),\\
+     (k\bmod p)-a_p &(p\in T)
+  \end{cases}\pmod{p^{e_p}}.
+\]
+Use the Chinese remainder theorem. In the second case the lowest digit of $n$ in base $p$ exceeds that of $k$ and the remaining digits through place $e_p-1$ equal $p-1$. Thus there is no carry for any $p\le k$, and Kummer's theorem gives the gcd assertion. For $j=k-i$, every unassigned $p\le k$ contributes exactly $v_p(j)$ to $v_p(n-i)$ since $j<p^{e_p}$. An assigned prime contributes at least one whenever $j\equiv a_p\bmod p$. No $p^{e_p}$ divides $n-i$ since $n\bmod p^{e_p}\ge k>i$. The entire part $g_i$ of $n-i$ supported on primes up to $k$ is therefore fixed and at least $C_T(j)$. The product and factorization follow.
+\end{proof}
+
+\subsection*{Use of the analytic estimates of Bui, Naprienko, Pratt and Zaharescu}
+
+The next consequence relies on the analytic argument of \cite[\S\S6--10]{BNPZ}, including its exponential sum estimates. It is separate from the proof of the polynomial bound. The parameter in the stated Theorem~1.4 of \cite{BNPZ} is logarithmic, so some care is required in making the substitution.
+
+\begin{corollary}\label{cor:gap}
+There are infinitely many $n,k$ with $k\asymp\sqrt{\log\log n}$ for which $\binom nk$ has no divisor in
+\[
+                     \left(2n k^{-5/24},\,n\right].
+\]
+In particular the lower endpoint can be taken to be $C n(\log\log n)^{-5/48}$ for an absolute $C$.
+\end{corollary}
+
+\begin{proof}
+We detail the parameter check in the proof of \cite[Theorem~1.4]{BNPZ}, using the page numbers of version~3. Let $x$ tend to infinity, let $K=\lfloor c_0\sqrt{\log\log x}\rfloor$ with $c_0>0$ sufficiently small, and take $k$ and $B$ from Theorem~\ref{th:poly}. Then $k$ satisfies (6.1) there with its required small constant. Use Corollary~\ref{cor:prog} in place of their Theorem~5.1 on p.~24. Impose also $n\equiv k\bmod q$ for $k<q<2k$ prime, exactly as there. This gives the same modulus $M$ and a fixed progression $\gamma\bmod M$. Only $2\le B\le k$ and $g_i\ge B$ are needed in the subsequent estimates. We explain the dependence.
+
+As on pp.~24--28, put $\epsilon_k=3^{-k}$, $z=x^{\epsilon_k}$. The sifted count $S$ in (6.3) for $x/2<n\le x$ has the lower bound of Proposition~6.1 independently of $B$. To bound the subset counted in (6.5), decompose $d\mid\binom nk$, $n/B<d\le n$, as $\prod_i d_i$ with $d_i\mid(n-i)/g_i$. Two or more $d_i$ exceed one since each $(n-i)/g_i\le n/B$. All nontrivial $d_i$ are at least $z$. The split into the five exceptional counts on pp.~27--28 still applies. In the last split, the second largest prime variable $q_{j_0}$ satisfies
+\[
+ q_{j_0}^{\,k-1}>
+         \frac{x^{1-101/300-3/k^{99}}}{2B}>x^{33/50},
+\]
+as $2B\le2k=x^{o(1)}$. This retains the threshold $x^{1/(2k)}$ there.
+
+Here are the changes in the estimates of those counts, in the notation of \cite{BNPZ}. In all cases $\log B\le\log k$, and a fixed power of $k$ is $o(x^{k^{-A}2^{-k}})$ for each fixed $A>0$ in (6.1).
+\begin{itemize}
+\item In Proposition~6.2 (pp.~32--34) the dyadic range $x/B\ll y\ll x$ has $O(1+\log B)$ choices. The error on p.~33 has a factor $B$ alongside $GE^2$, still admissible since $E\ll x^{99/200}$ and $G=x^{O(k\epsilon_k)}$. The bound for the main term on p.~34 already uses $B\le k$.
+\item In Proposition~6.3 (pp.~37--42) the lower bound for $D$ remains $\gg x^{49/100}$ since $x^{99/200}/(2B)\gg x^{49/100}$. The main term relative to $S$ is $O(k\epsilon_k^{-k}\log B/\log x)$, still $o(1)$ for small enough $c_0$. The term $BkH/x$ on p.~39 is negligible with the same frequency cutoff as there. At the end of p.~42 the bound $Bx^{1/k}zE^{3/2}/x$ is $\le x^{-.005+o(1)}$ since $E\ll x^{199/300}$.
+\item In Proposition~6.4 (pp.~46--48) the range $x/B\ll ERS\ll x$ gives $O(1+\log B)$ choices for the last dyadic scale with the other two fixed. This is absorbed in $\epsilon_k^{-O(k)}$ in the main term. The lower cutoff $x/(2B)$ is separated by the same Mellin argument on p.~48, with the endpoint entering the phase. The bounds for the bilinear sums there are unchanged.
+\item The count in Proposition~6.5 (pp.~34--35) involves only the two close prime variables and is independent of the lower cutoff $n/B$.
+\item In Proposition~6.6 (pp.~52--55) the dyadic count for $Q$ given the cofactor and $W$ on p.~53 again costs $O(1+\log B)$. The bound relative to $S$ is $O((1+\log B)\epsilon_k^{-O(k)}/\log x)$ for the main term. The separated prime variables retain the required lower bound $x^{1/(2k)}$ above. The loss of a factor $B$ in the lower product cutoff is absorbed in the same power estimates on pp.~54--55, whose final saving is $x^{k^{-1000}2^{-k}}$.
+\end{itemize}
+Thus the estimates cited there give $o(S)$ for the exceptional union with this $B$ as well. A choice of $n$ remains, with no divisor in $(n/B,n]$. Since $B\ge k^{5/24}/2$ for large $K$, this proves the corollary.
+\end{proof}
+
+\section{A uniform divisor in almost every column}\label{sec:capacity}
+
+There is a complementary obstruction, independent of the analytic sieve in the preceding section. In this section $\log$ denotes the natural logarithm.
+\begin{theorem}\label{th:capacity}
+For a large integer $K$ put
+\[
+  \rho=(\log K)^{-1/150},\qquad b=e^{-1}+6\rho,\qquad
+  B=\lfloor K^b\rfloor .
+\]
+Outside a set of $O(K\rho)$ integers $K<k\le2K$, both of the following hold.
+\begin{enumerate}
+\item There is no restricted residue cover at $k$ of weight $B$.
+\item For every integer $n>k$, there is a divisor $d$ of $\binom nk$ with $n/B<d\le n$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+First suppose $n\ge 2k$. Write
+\[
+ c_i=k\binom{k-1}i,\qquad G_i=\gcd(n-i,c_i),\qquad 0\le i<k .
+\]
+Since
+\begin{equation}\label{eq:exchange}
+ c_i\binom nk=(n-i)\binom ni\binom{n-i-1}{k-i-1},
+ \qquad \frac{n-i}{G_i}\ \Big|\ \binom nk,
+\end{equation}
+absence of such a divisor implies $G_i\ge B(n-i)/n>B/2$ for all $i$. Also, if there is a cover of weight $B$, take any $n\ge 2k$ from Corollary~\ref{cor:prog}. Then $g_i$ is coprime to $\binom nk$ and divides $n-i$, so $g_i\mid G_i$ by \eqref{eq:exchange}. Thus either exception requires the same inequality $G_i>B/2$ simultaneously for all $i$, for some $n\ge 2k$.
+
+\emph{The two ends share their prime factors.}
+Let $L=\lfloor\exp(\sqrt{\log K})\rfloor$. Use only the $2L$ indices $i=j,k-1-j$ with $0\le j<L$. The common coefficient $c_j=c_{k-1-j}$ divides $k(k-1)\cdots(k-j)$. If $p>2L$ is a prime dividing $G_i$, it therefore divides some $k-d$, $0\le d\le j$, and
+$v_p(G_i)\le v_p(k-d)$ by uniqueness of $d$.
+
+Moreover $p$ occurs at most once among the $2L$ indices. This is immediate within either end by subtraction of the arguments $n-i$. Across the two ends we would have $p\mid k-1-j-j'$ with $j,j'<L$ and $p\mid k-d$ for $d\le j$. This would give $p\mid 1+j+j'-d$, a positive number below $2L$.
+
+\emph{Capping the contributions.}
+Set $U=\log K$. For each of these indices,
+\[
+   \sum_p\min\{v_p(G_i)\log p,bU\}\ \ge\ bU-O(1)
+\]
+since $G_i>B/2$. For $p\le2L$, sum the divisibility conditions $p^a\mid n-i$ on each end up to $a=\lceil bU/\log p\rceil$. Their total contribution is at most
+\[
+ 2\sum_{p\le2L}\sum_{a=1}^{\lceil bU/\log p\rceil}(L/p^a+1)\log p
+     \ll L\log L+\pi(2L)U\ll L\sqrt U .
+\]
+For $m\le 2K$ write
+\[
+ V(m)=\sum_{p\mid m}\left(\frac{\log p}{U}-b\right)_+ .
+\]
+By the preceding uniqueness, contributions at primes $p>2L$ are bounded above in total by
+\[
+       \sum_{d=0}^{L-1}\big(\log(k-d)-U V(k-d)\big).
+\]
+Indeed, at every $p>K^b$ the cap loses at least $\log p-bU$ from the available logarithm, including when $p^2\mid k-d$. Unused primes also satisfy this upper bound. We obtain the necessary condition
+\begin{equation}\label{eq:cap}
+  2b\le 1-\frac1L\sum_{d=0}^{L-1} V(k-d)+O(U^{-1/2}).
+\end{equation}
+No term on the right depends on $n$.
+
+\emph{Typical short averages.}
+For large enough $K$, $1/3<b<1/2$, so an integer at most $2K$ has at most two distinct primes above $K^b$. Define multiplicative functions on all positive integers by
+\[
+ f_t(m)=\prod_{p\mid m}\left(1-t\min\{1,(\log p/U-b)_+\}\right),
+                   \qquad t=1,\ \tfrac12 .
+\]
+Both functions take values in $[0,1]$. Expansion, cancelling the quadratic term, gives
+$V(m)=3+f_1(m)-4f_{1/2}(m)$ for $m\le 2K$.
+
+Apply the uniform short interval theorem of Matom\"aki and Radziwi\l\l\ \cite[Theorem~1]{MR} with $X=K$, $h=L-1$, $\delta=\rho$ and $x=k-L+1$. Discard the first $L$ columns to ensure $x\ge K$. For each function, the short mean differs from its mean on $(K,2K]$ by at most
+$\rho+O(\log\log h/\log h+1/L)=\rho+o(\rho)$
+outside at most
+\[
+ \ll K\left(\frac{(\log h)^{1/3}}{\rho^2h^{\rho/25}}+
+             \frac1{\rho^2(\log K)^{1/50}}\right)
+   \ll K\rho
+\]
+exceptions. The $1/L$ term allows for endpoint and normalization conventions.
+The long mean of $V$ is
+\[
+  \sum_{K^b<p\le 2K}\frac{\log p/U-b}{p}+O(U^{-1})
+         =1-b+b\log b+O(U^{-1}),
+\]
+by counting multiples and using Mertens' estimates for $\sum(\log p)/p$ and $\sum 1/p$. Thus \eqref{eq:cap} would imply
+\[
+             b(1+\log b)\le 5\rho+o(\rho).
+\]
+The left side is at least $b-e^{-1}=6\rho$ by convexity and the tangent at $e^{-1}$. This proves both conclusions for the range $n\ge2k$.
+
+\emph{The shorter range.}
+For $k<n<2k$ put $a=n-k$ and $y=\lfloor K^{1/4}\rfloor$. If $a\le y$, then $\gcd(n,k)=\gcd(n,a)\le y<B$, so $i=0$ in \eqref{eq:exchange} suffices. Outside $o(K\rho)$ columns, Guth and Maynard \cite[Corollary~1.4]{GM} give a prime $p$ in $(k,k+y]$. For every $a>y$ in this range, $p\le n$ while $p>k$ and $p>a$. Thus $p\mid\binom nk$ and $p>n/2\ge n/B$. The exceptional set is again independent of $n$.
+\end{proof}
+
+The arithmetic assertions in \eqref{eq:exchange} and the restriction on the multiplicity across both ends are formalized in \file{Weighted/Capacity.lean}. The short interval estimates and the deduction of Theorem~\ref{th:capacity} use the cited analytic results.
+
+\appendix
+\section{An elementary proof of the polynomial bound in Lean}\label{app:lean}
+
+The question in \cite[Remark~5.4]{BNPZ} concerns existence of an absolute exponent. To answer it without relying on prime distribution in short intervals, or even the prime number theorem, we give a separate proof with a much larger exponent. This is the proof formalized in Lean~4.36 with Mathlib.
+
+\begin{theorem}\label{th:lean}
+Put $F=16^{24}$ and $C=40+54F(54F+100)$. For every sufficiently large integer $B$, the minimum $m(B)$ exists and
+\[
+                      B^2\le m(B)\le B^C .
+\]
+\end{theorem}
+
+\begin{proof}
+The endpoint argument of \Sref{sec:problem} gives the lower bound. Let $B$ be sufficiently large and set
+\[
+\begin{gathered}
+ d=27F,\quad W=B^{2d+100},\quad L=W^2,\quad Y=L^F,\quad J=Y^3,\\
+ P=B^4J,\quad M=4P^2,\quad R=P^3,\quad X=P^9,\quad u=2B^2,\quad N=2uX.
+\end{gathered}
+\]
+Choose primes $B<s\le2B$ and $P<p\le2P$ by Bertrand's postulate. Put $D=sW$. In particular
+\[
+  D<L<J<p<M<R,\qquad p(P+1)\le M,\qquad 2uR\le X,\qquad uX+M\le N.
+\]
+We have $N=4B^{38}L^d\le L^{d+1}$, $N\le R^4$ and $N\le B^C$. The two bounds on the number of deficient positions needed below are
+\[
+                          A=B(B+1)^d,\qquad A'=A(A+1)^3 .
+\]
+
+\emph{Two elementary prime estimates.}
+For $t=R$ or $X$ there are at least $t$ primes in $(t,ut]$. Indeed, let $n=B^2t$, so $2n\le N\le B^C\le2^B$ for large $B$. Each prime power in the factorization of $\binom{2n}{n}$ is at most $2n$ by Legendre's formula. Since $\binom{2n}{n}\ge 2^n$ by the product formula, $\pi(2n)\ge n/B=Bt$.
+
+For integers $x\ge16$, $y=x^{16}$ we claim that
+\begin{equation}\label{eq:band}
+       S=\sum_{\substack{x<r\le y\\r\ {\rm prime}}}\lfloor y/r\rfloor\ge y/8 .
+\end{equation}
+For a prime $r\le v$ we have $\lfloor v/r\rfloor\le v_r(v!)\le 2v/r$ and $v/r\le2\lfloor v/r\rfloor$. Hence $v_r(y!)\le4x^{15}v_r(x!)$ for $r\le x$, and $v_r(y!)\le4\lfloor y/r\rfloor$ for $x<r\le y$. Bounding the last $y-x^{15}$ factors of $y!$ from below gives
+\[
+             x^{14y}\le x^{15(y-x^{15})}\le y!
+                  \le(x!)^{4x^{15}}y^{4S}\le x^{4y+64S}.
+\]
+This implies \eqref{eq:band}.
+
+\emph{Many endpoints in each block.}
+Let $\mathcal A$ be the set of primes in $(L,Y]$, and write $w(v)=\omega_{\mathcal A}(v)$. Each block of $J$ consecutive integers in $[1,N)$ has total $w$ at least $3J$. Indeed, sum \eqref{eq:band} for $x=L^{16^i}$, $0\le i<24$. Each corresponding $y$ divides $J$, so every prime $r$ in that band occurs at least $(J/y)\lfloor y/r\rfloor$ times. Also $w(v)\le d$ for $1\le v<N$.
+
+Call $k$ a record if $\sum_{0\le i<j} w(k-i)\ge2j$ for all $1\le j<B$. In any such block let $G$ count records with $k\ge B$. Starting at the right of the block, while more than $B$ terms remain, remove the last term if it is a record. Otherwise remove a suffix of length $j<B$ and mass $<2j$, which exists by the failure of the record condition. The last $\le B$ terms cost at most $dB$. Thus
+\[
+                 3J\le 2J+d(G+B),\qquad G\ge J/(2d)
+\]
+since $J\ge2dB$. We only test records at $k\ge B$.
+
+\emph{The middle primes.}
+Let $\mathcal R$ be the primes in $(R,V]$, where $V=uR$. Set
+\[
+       U=|\mathcal R|W,\qquad Z(x)=\sum_{r\in\mathcal R,\ x\bmod r<W}r .
+\]
+By counting complete periods, with all sums over $0\le x<N$,
+\[
+    \sum Z(x)\ge(N-V)U,\qquad
+    \sum Z(x)^2\le (N+V^2)U^2+V(N+V)U .
+\]
+For the off-diagonal terms there are $W^2$ admissible residues modulo $rr'$ by the Chinese remainder theorem. A diagonal term contributes at most $r(N+r)W$. Consequently the set $E_0$ where $2Z(x)<U$ satisfies
+\[
+ |E_0|U^2\le4\sum(Z(x)-U)^2
+            \le (4V^2+8V)U^2+4V(N+V)U .
+\]
+As $V^2W\le N$ and $VW\le uU$, we have $|E_0|W\le(12+8u)N$. The set $E$ of $0\le k<N$ with $\lfloor k/s\rfloor\in E_0$ therefore satisfies
+\begin{equation}\label{eq:exception}
+                         |E|W\le (12+8u)Ns.
+\end{equation}
+For $k$ outside $E$ at least $U/(2V)\ge W/(2u)\ge A$ primes $r\in\mathcal R$ have $\lfloor k/s\rfloor\bmod r<W$. For each of them
+\[
+      i=s(\lfloor k/s\rfloor\bmod r)+(k\bmod s)<D<r,
+      \qquad k\bmod r=i,\quad s\mid k-i .
+\]
+
+\emph{Counting pairs.}
+Take all primes $q\in(X,uX]$ satisfying $q\bmod p\ge2J$. At least $X/2$ remain, since we remove at most $2J(N/p+1)<X/2$ integers. For each such $q$, count pairs $(q,k)$ with $q<k<q+M$, $k$ a record and $J\le k\bmod p<2J$. There are at least $PJ/(2d)$ such $k$ by using the $P$ disjoint blocks
+\[
+        [\,p(\lfloor q/p\rfloor+t)+J,\ p(\lfloor q/p\rfloor+t)+2J\,),
+                       \qquad 1\le t\le P .
+\]
+These lie in $(q,q+M)$ by $2J\le p$ and $p(P+1)\le M$.
+
+There must be a single $k\notin E$ and a residue $a$ modulo $p$ with at least $A'$ such $q$ lying in that class. Otherwise counting by $k$ would give
+\[
+                   XPJ/(4d)\le NpA'+|E|M .
+\]
+This is impossible by \eqref{eq:exception}. Indeed, after multiplication by $4dW$ the two terms on the right are bounded by $B^6XPW^5$ and $B^{12}XP^2$ respectively, using $d\le B$, $A+1\le W$ and $s\le2B$ for all sufficiently large $B$. Their sum is at most $2B^{16}XPJ<XPJW$ since $J\ge W^6$ and $P=B^4J$.
+
+\emph{Completion.}
+For $j=1,\ldots,B-1$, assign a fresh prime of $\mathcal A$ dividing some $k-i$ with $0\le i<j$ to the class $j$. Retain one such factor per $k-i$ whenever possible. The record condition suffices since the lists are disjoint, of total size at least $2j$ before the loss of at most $j$ retained primes. The auxiliary prime $p$ lies above $\mathcal A$, and its class $a$ satisfies $D\le J\le k\bmod p<2J\le a<p$. Thus all initial deficiencies have level at least $D$.
+
+Since $k<N\le L^{d+1}$, the product in \eqref{eq:bad} has at most $d$ initial factors and the first count is at most $A$. The middle primes supplied above exceed $M$ and leave the prime $s$ unassigned. Assign a distinct one to each deficiency of level $t(j)<M$, using the residue $j\bmod r$. This is legal since $k\bmod r<D\le t(j)<r$. Every last multiple $k-i$ of such a prime retains $s>B$, and every other multiple has level greater than $M$. As $k<R^4$, at most three middle factors can occur, so the final count is at most $A'$. Each of the selected primes $q$ satisfies $k-M<q<k$ and $q>k/2$ since $q>X\ge M$. These primes suffice for the last assignments and are themselves covered by the class $a$ at $p$.
+\end{proof}
+
+The file \file{Weighted.lean} imports the proof. In \file{Weighted.Basic}, \file{cover} implements \eqref{eq:legal} and the weight condition. The minimum over admissible lengths is defined by \file{leastLength} in \file{Weighted.Least}. The two statements \file{Weighted.least_bounds_explicit} and \file{Weighted.bnpz_remark_5_4} give the displayed exponent and the existential version respectively. Both depend only on \file{propext}, \file{Classical.choice} and \file{Quot.sound} according to Lean's \texttt{\#print axioms}.
+
+\section{The secondary term in the exceptional proportion}\label{app:secondary}
+
+We give a refinement using an additional input, the independence of two vectors of prime-factor counts from the proof of the joint Dickman law by OpenAI \cite[\S11, p.~78]{Joint}. The two largest prime factors alone would not give the needed information.
+
+\begin{theorem}\label{th:secondary}
+For sufficiently small fixed $b>0$, both the lower and upper limits of $E_K(b)$ as $K\to\infty$ equal
+\[
+                  b+\tfrac12 b^2\log(1/b)+O(b^2)
+\]
+with absolute implied constants. No assertion about existence of a limit for fixed $b$ is needed.
+\end{theorem}
+
+Put $W=\log(1/b)$, $z=K^{2b}$, $B=\lfloor K^b\rfloor$. Retain the notation $w_z,S_z,h$ of \Sref{sec:construction}. In this appendix we take
+\[
+       \eta=b^5,\qquad
+       \lambda=b+\eta/8,\quad u=b+\eta/4,\quad v=b+\eta/3,\quad a=2b.
+\]
+These satisfy all the strict margins in \eqref{eq:margins}, so the proofs of the distribution lemmas and Proposition~\ref{prop:record} apply without change. As before, $o(1)$ denotes a quantity tending to zero with $K$ for each fixed $b$.
+
+\subsection*{Reduction to the first two positions}
+
+Two variants of the sieve in Lemma~\ref{lem:pair} will be useful. With $\mathcal A=\mathcal P(2b,.01)$, the proportion of adjacent pairs with no prime from $\mathcal A$ dividing either member is $O(b^2)+o(1)$. For any three distinct shifts from $\{0,\ldots,7\}$ the proportion where $w_z$ is at most four at all three is $O(b^3W^{12})+o(1)$. These follow from the same argument with $(r,s)=(2,0),(3,12)$ respectively. In the latter case the fixed product of primes is at most $K^{.12}$, still leaving interval length $\gg K^{.88}$ in the sieve. The product at the three positions has at most twelve distinct prime factors in $\mathcal A$.
+
+Call a position low if $w_z$ there is at most four. The disjoint interval argument of \Sref{sec:almost}, with the first $16B+8$ endpoints discarded, shows that apart from a proportion $O(b^3W^{12})+o(1)$, no suffix of length $4\le j\le16B$ ending at $k$ has more than half its positions low. At cost of the same order we may exclude a suffix of length three in which all three positions are low. Thus failure of \eqref{eq:record} at any $j\ge3$ is accounted for. Indeed $w_z\le h+1$, so for $j=3$ a failing sum forces all three terms to be low, and for $j\ge4$ more than half are low.
+
+The obstruction at $j=1$ contributes $-\log(1-b)+O(b^2)+o(1)$ by the endpoint lower bound and \eqref{eq:zero}. For the rest, the only failure still to be considered has
+\[
+                   h(k)=1,\qquad h(k-1)=0 .
+\]
+We may discard $k$ with a prime $>K^\eta$ dividing $k$ or $k-1$ to at least the second power, at cost $o(1)$ by counting multiples of squares. Also, $S_z(m)\ge K^{.9}$ costs $O(b^2)+o(1)$ for $m=k,k-1$ by the second moment argument of \eqref{eq:zero}. Consequently we may assume $w_z(k-1)=1$ and its large prime exceeds $(K-1)/B$. If $w_z(k)=1$, either its sole large prime is at most $K^{.01}$, giving $S_z(k)\ge K^{.9}$, or neither integer has a prime in $\mathcal A$. The first sieve variant bounds the latter case. We are left with
+\begin{equation}\label{eq:boundary}
+         k=pqS,\qquad k-1=rT,\qquad p,q,r>z\ \text{prime},\quad
+         p\ne q,\quad S,T<B .
+\end{equation}
+This case is disjoint from the obstruction of having a prime $>2K/B$ at $k$.
+
+\subsection*{An endpoint test}
+
+If $ST<B/2$ in \eqref{eq:boundary}, a cover is impossible. A prime hitting $1$ must divide $k$. At least one of $p,q$ is needed there, since $S<B$, and $k$ must retain the other. Say $p$ is assigned to $1$. Every prime hitting $2$ divides $k$ or $k-1$ by legality. Unless $r$ hits $2$, the weight there is at most $2ST$. If $r$ does hit $2$, the remaining part of $k-1$ is at most $T$. A prime hitting $k-1$ must divide $k$, and neither the retained prime $q$ nor $p>2$ assigned to $1$ can do this. The weight of $k-1$ is at most $ST$, again impossible.
+
+Conversely, apart from the preceding exceptions and a further proportion $O(b^3)+o(1)$, there is a cover in \eqref{eq:boundary} whenever
+\begin{equation}\label{eq:safe}
+                              ST\ge K^{b+b^2}.
+\end{equation}
+Indeed, by the first moment bound $\E\log S_{K^\eta}(k)\ll\eta\log K$, the part of $k$ on primes up to $K^\eta$ is at most $K^{b^2}$ outside this further exceptional set. Put
+\[
+                  \mathcal S=\{s\mid S:s>K^\eta,\ s\text{ prime}\}.
+\]
+There are $O_b(1)$ such primes and, by the square exclusion, their product is at least $S/K^{b^2}$.
+
+Use the auxiliary classes at $\mathcal P_*$ from Lemma~\ref{lem:top}. Assign
+\[
+             p\mapsto 1,\qquad r\mapsto 2,\qquad s\mapsto s-1
+                                   \quad(s\in\mathcal S).
+\]
+These classes are legal. The retained prime $q$ protects $k$, and $T\prod_{s\in\mathcal S}s\ge B$ protects $k-1$. Indeed $\gcd(S,T)=1$, and no auxiliary prime divides either endpoint. We will not use $q$ or any factor of $T$ in any later assignment.
+
+For $3\le j\le16B$ we may assume that
+\begin{equation}\label{eq:extra}
+        \sum_{i=2}^{j-1}(w_z(k-i)-1)_+\ge2(j-2),
+             \qquad x_+=\max(x,0).
+\end{equation}
+Otherwise more than half of the $j-2$ terms would be at most three. Together with the two low endpoints this gives one of the excluded suffixes.
+
+For each $2\le i<16B$ list $(w_z(k-i)-1)_+$ large primes dividing $k-i$, retaining one whenever present. The lists are disjoint and exclude $p,q,r$ since $z>16B$. For $j=3,\dots,16B$ in this order, use a fresh listed prime with index $i<j$ for each applicable task below.
+\begin{itemize}
+\item Hit $j$ if $j<B$ or a prime from $\mathcal S$ divides $j$.
+\item Hit $k-j$ if a prime from $\mathcal S$ divides $j$, equivalently divides $k-j$.
+\end{itemize}
+There are at most two tasks per distance, so \eqref{eq:extra} suffices. For a chosen prime $l$ the respective classes are $j$ and $l+i-j$, both legal. At distance two from the upper end no prime of $\mathcal S$ divides $k-2$, since these primes divide $k$ and exceed two. Auxiliary primes have remainder $>16B$ for large $K$. Thus every upper position not directly hit in this range either retains a large factor or has no assigned factor at all. The lower positions $j\ge B$ not directly hit have no assigned factor. All positions of distance below $16B$ are now protected. The extra listed primes used at distances $j\ge B$ number only $O_b(BK^{-\eta})$, since only multiples of $\mathcal S$ require them.
+
+\subsection*{Completion of the assignments}
+
+Let $T_0$ contain the primes used so far. Its size is $O(B\log K)$. For $16B\le L\le 4H$, the number of its multiples with distance below $2L$, excluding $k-i$ for $0\le i<B$, is
+\[
+                O_b(L B K^{-u}\log K + L K^{-\eta})=o(L).
+\]
+For $s\in\mathcal S$ use $O(L/s)$ since $s<B$. For the extra listed primes at distances $j\ge B$ allow also their last multiples, costing $O_b(BK^{-\eta})$. All other primes satisfy the original estimate in \eqref{eq:localcount}.
+
+Use Lemma~\ref{lem:middle} starting at $L=16B$ and doubling up to $4H$. Its large sieve exceptional set now has size $O(K/B)$ and its square exclusion is unchanged. For $i\in[L/3,L/2]$ we have $i>B$. Excluding all $i$ where $k-i$ has a factor in $T_0$ therefore costs $o(L)$, including the multiples of $\mathcal S$. The new primes avoid $p,q,r$ because their remainders exceed one. The assignments are legal by $i<L$ and the middle primes exceeding $10H$. Their last multiples have no factor from $T_0$ or any other middle prime and are not divisible by their own squares. They retain weight exactly as in \Sref{sec:construction}. The number of middle primes used satisfies
+\[
+                   |T_1|\ll_b H(BK^{-u}\log K+K^{-\eta}).
+\]
+
+In the final count at scale $Y\ge H$, count all multiples of $\mathcal S$ at cost $O_b(Y K^{-\eta})$. For the other positions, the original one-factor and two-factor bounds apply to $T_0\setminus\mathcal S$, and the middle multiples cost $O(Y|T_1|K^{-.48})$. These terms are all $o(YK^{b-v}/\log K)$ since $v-b<\eta$ and \eqref{eq:margins} holds. Remove $p,q,r$ from the top supply if necessary, at cost of at most three primes per scale. The fresh top classes therefore finish the cover. The only assigned primes below $B$ were the primes of $\mathcal S$. We used their combined weight at $k-1$, without relying on any one of them to cover a position by itself.
+
+\subsection*{Counting the boundary cases}
+
+We use the conclusion immediately after (11.1) of \cite[\S11, p.~78]{Joint}. For every fixed $J$, the two vectors counting prime factors with multiplicity of consecutive integers in the bins $(x^{j/J},x^{(j+1)/J}]$, $1\le j<J$, are asymptotically independent. The cited proof obtains this for all fixed functions of the count vectors by finite Fourier inversion. We invoke this intermediate result on paper.
+
+The same independence holds on $K<k\le2K$ for bins in powers of $K$. Apply the result up to $2K$ and up to $K$ and subtract. Changing the fixed bin endpoints from powers of $2K$ to powers of $K$ costs $o(K)$ integers by summing reciprocal primes in each affected band and allowing one rounding error per prime. The marginal limits at the two scales coincide. Irrational endpoints follow by approximation with rationals. Shifting between $k,k-1$ and the paper's $n+1,n$ costs only boundary terms.
+
+In \eqref{eq:boundary} write $x=\log_K S$, $y=\log_K T$. For fixed $b$ the limiting measure on $0<x,y<b$ is
+\begin{equation}\label{eq:joint}
+      \frac{\log((1-x-2b)/(2b))}{(1-x)(1-y)}\,dx\,dy.
+\end{equation}
+To see this, put $P=\log_K p$, $Q=\log_K q$, $R=\log_K r$. For $P,Q>2b$ and $1-b<P+Q<1$ the remaining part of $k$ is below $K^{2b}$ for large $K$, so there are no further factors in the large bands. Counting multiples of $pq$ and identifying unordered pairs gives the limiting measure $dP\,dQ/(2PQ)$ by the prime number theorem. The rounding errors are $o(K)$, since the number of ordered prime pairs $p,q>K^{2b}$ with $pq\le2K$ is $O_b(K/\log K)$ by summing $\pi(2K/p)\ll_b K/(p\log K)$. The same count for the single prime $r$ gives $dR/R$. The strips $1<P+Q\le1+\log_K2$ and $1<R\le1+\log_K2$ cost $o(K)$ by the same prime counts. Repeated primes have negligible effect. We have $x=1-P-Q+o(1)$ and $y=1-R+o(1)$. Integrating the first marginal at fixed $x$ gives
+\[
+        \frac12\int_{2b}^{1-x-2b}\frac{dP}{P(1-x-P)}
+                       = \frac{\log((1-x-2b)/(2b))}{1-x}.
+\]
+A fine fixed grid of the cited bins approximates any rectangle for $x,y$. The boundary strips shrink to measure zero by the continuous marginal densities. Independence on rectangles gives \eqref{eq:joint}. In particular the lines $x+y=b$ and $x+y=b+b^2$ have zero limiting mass, so the floor in $B$ and the fixed factor $1/2$ in $ST<B/2$ do not affect the answer.
+
+Uniformly on this square the density in \eqref{eq:joint} is $W+O(1)$ as $b\downarrow0$. The region $x+y<b$ has area $b^2/2$. The gap up to $x+y<b+b^2$ has area $O(b^3)$. Thus both tests give $\tfrac12 b^2 W+O(b^2)$. Adding the disjoint large-prime obstruction of proportion $-\log(1-b)=b+O(b^2)$ and the preceding upper-bound errors $O(b^2+b^3 W^{12})$ proves Theorem~\ref{th:secondary}.
+
+
+\section{A constant at the next order}\label{app:constant}
+
+We can retain the contribution of the case $w_z(k)=1$ in the preceding appendix. The constant has a description in terms of subset sums. Let $U_1,U_2,\ldots$ be independent variables uniform on $(0,1)$, put $X_i=U_1\cdots U_i$, and write
+\[
+  Z=\sum_{i\ge1}X_i,\quad
+  \mathcal L=\left\{\sum_{i\in I}X_i:I\subseteq\N\right\},\quad
+  \sigma=\min(\mathcal L\cap[1,\infty))\quad\text{if }Z\ge1.
+\]
+Use the convention that expressions containing $\sigma$ below are zero on $Z<1$. The sum converges almost surely since $\E Z=1$. The set $\mathcal L$ is compact by convergence of the series.
+
+\begin{theorem}\label{th:constant}
+Under the same conventions as Theorem~\ref{th:secondary}, both limits are
+\[
+ b+\tfrac12 b^2 W+
+ b^2\left(\tfrac12+e^\gamma \E\left[\1_{Z\ge1}(1-Z+\sigma)_+\right]\right)
+     +O(b^3 W^{12}),\qquad W=\log(1/b),
+\]
+where $\gamma$ is Euler's constant.
+\end{theorem}
+
+\begin{proof}
+Take the same parameters as in Appendix~\ref{app:secondary}, except that $a=b+\eta/2$ and $z=K^a$. The exponent margins remain strict. Discard $k$ or $k-1$ with a prime in $(B,z]$. This costs $O(b^4)+o(1)$ by summing $1/p$, since $\log(a/b)=O(b^4)$. Thus the remaining small factors all have base prime at most $B$, even though the newly chosen primes for the construction are larger than $z$. The exceptional suffix estimate remains $O(b^3 W^{12})+o(1)$, using $\mathcal P(a,.01)$ instead in the sieve. We can now discard $S_z(m)\ge K^{.9}$ at cost $O(b^3)+o(1)$ by the third moment. In detail the repeated logarithmic mass is negligible as in \Sref{sec:almost}. Expanding the cube of $\sum_{p\le z,\ p\mid m}\log p$ and grouping identical primes gives a bound $\ll\log^3 z$ for its mean, by counting multiples and using $\sum_{p\le z}(\log p)^j/p\ll\log^j z$ for $j=1,2,3$.
+
+There are now three contributions.
+
+\emph{The first position.} Its contribution is $-\log(1-b)+O(b^3)+o(1)$ by the same upper and lower bounds as before, using the improved smooth-number estimate.
+
+\emph{Two large prime factors at $k$.} In \eqref{eq:joint} replace $2b$ by $a$. The changes in the proof are only to the factor cutoff and the removal of the thin band above $B$. The density is $W+O(bW)$ uniformly on $0<x,y<b$ since $\log(a/b)=O(b^4)$. Thus the contribution is $\tfrac12 b^2W+O(b^3 W)+o(1)$.
+
+\emph{One large prime factor at $k$.} We are left with
+\[
+                  k=pS,\qquad k-1=rT,\qquad
+                  p,r>z\text{ prime},\quad S\ge B,\quad T<B,
+\]
+where $S,T$ have all prime factors at most $B$. A necessary condition for a cover is a factorization $S=AD$ with
+\[
+                            A\ge B,\qquad DT\ge B/2.
+\]
+In fact partition the prime powers of $k$ into three groups, according to whether the base prime is unassigned, assigned to $1$, or assigned to another class. Let the products of the groups be $R_0,R_1,R_2$. The first two products are at least $B$ by the endpoint conditions. Also $2R_2 T\ge B$. Indeed if $r$ does not hit $2$, then the weight at $2$ is at most $2R_2T$. If $r$ hits $2$, the weight at $k-1$ is at most $2R_2T$, the extra factor two allowing for the only prime which can hit both $1$ and $k-1$. Remove the group containing $p$ and take $A$ to be one of the remaining groups of index zero or one. The other remaining group divides $D=S/A$ and supplies the needed second inequality.
+
+Conversely, if $S=AD$ with $A\ge B$ and $DT\ge K^{b+b^2}$, there is a cover outside the exceptional sets already counted, at additional cost $O(b^3)+o(1)$. Use the construction following \eqref{eq:safe} with $\mathcal S$ now the primes of $D$ larger than $K^\eta$. They divide $S$ to the first power by the square exclusion, so they do not divide $A$. The retained factor $A$ protects $k$ in place of the former $q$. All other details are unchanged. In particular \eqref{eq:extra} uses only the two low endpoints, and the number of new primes in $\mathcal S$ is bounded in terms of $b$. The bound for the extra listed primes follows as before since $s\le B$ for each $s\in\mathcal S$.
+
+Write $t=\log_B S$ and $y=\log_B T$. For $t\ge 4$ the sufficient condition is automatic for large $K$, since multiplying prime factors until reaching $B$ gives $B\le A\le B^2$. Thus only $1\le t\le4$ is relevant.
+
+\emph{The limiting measure.} Put the probability measure with weights $1/(n Z_B)$ on positive integers having all prime factors at most $B$, where
+\[
+             Z_B=\prod_{l\le B,\ l\ \mathrm{prime}}(1-1/l)^{-1}
+                  \sim e^\gamma\log B
+\]
+by Mertens' product theorem. Under this measure the exponents at the different primes are independent, with $\Prob(v_l(n)\ge j)=l^{-j}$. List the logarithms to base $B$ of all the prime factors, repeated with multiplicity. These have the limiting configuration $(X_i)$ defined above. Here are details including control near zero.
+
+For every fixed $\delta>0$, the counts in disjoint subintervals $(c,d]$ of $[\delta,1]$ converge to independent Poisson variables of means $\log(d/c)$. The chance of repetition is $o(1)$ there and the generating function of the distinct count is $\prod_{B^c<l\le B^d}(1+(v-1)/l)$ over primes, tending to $\exp((v-1)\log(d/c))$. This gives the point process of intensity $dx/x$ on $(0,1]$. Its decreasing points are $X_i$ since the partial sums of independent exponential variables $-\log U_i$ give the rate-one Poisson process on $[0,\infty)$. The mean sum of the omitted small logarithms is bounded by
+\[
+             \frac1{\log B}\sum_{l\le B^\delta,\ l\ \mathrm{prime}}
+                         \frac{\log l}{l-1}\ll\delta
+\]
+for large $B$, and the corresponding mean of the limit is $\delta$. Thus the total sum and the compact set of all subset sums converge jointly in distribution to $Z,\mathcal L$, with the Hausdorff metric on compact sets. Indeed a fine finite partition on $[\delta,1]$ approximates the finitely many large points with arbitrarily small total error in probability, since their number has bounded mean for fixed $\delta$. Omitting a tail of total mass at most $\varepsilon$ changes both the sum and the set of subset sums by at most $\varepsilon$.
+
+Almost surely $1\notin\mathcal L$. To verify this, let $R_n=\sum_{i>n}X_i$. The set is covered by $2^n$ intervals of length $R_n$. Moreover
+\[
+              \E\sqrt{2^n R_n}=(2\sqrt2/3)^n\,\E\sqrt Z\to0,
+\]
+by independence after the $n$th factor. Thus $\mathcal L$ has Lebesgue measure zero almost surely. It is the product of $U_1$ with the union of an independent copy of $\mathcal L$ and its translate by one. Conditioning on that copy proves the assertion. This also shows that $Z$ is continuously distributed, using $Z=U_1(1+Z')$ with an independent copy $Z'$. In particular the least subset sum above one, when defined, is continuous at the limiting set almost surely. At finite $B$ it equals the least $\log_B A$ with $A\mid S$ and $A\ge B$.
+
+For a fixed $S\le B^4$ the number of primes $p$ giving $K<pS\le2K$ is
+\[
+         (1+o(1))\frac{K}{S\log K(1-bt)}
+\]
+uniformly by the prime number theorem. Such a prime is automatically larger than $z$. Consequently the marginal measure for $k=pS$ on $1\le t\le4$ is the limiting configuration measure just described, restricted to $1\le Z\le4$ and weighted by $e^\gamma b/(1-bZ)$. The marginal for $k-1=rT$ on $0\le y\le1$ is $b\,dy/(1-by)$ by the earlier calculation. These measures multiply by the bin independence in \cite[\S11]{Joint}. Indeed, after a fixed cutoff $\delta$ and a fixed partition the large factors of $S$ can be read from the counts for $k$, and $t$ itself is read up to an arbitrarily small error from its unique prime $p>z$. The mean omitted mass estimate remains valid up to a bounded factor under the marginal weight on $Z\le4$. Hence we may refine the partition and remove the cutoff. The possible discontinuities at $Z=1,4$ and $1\in\mathcal L$ have zero measure as shown above.
+
+For each fixed limiting configuration with $1\le Z\le4$, the length of $0<y<1$ where a split is impossible at threshold $DT\ge B$ is $(1-Z+\sigma)_+$. The gap between the necessary and sufficient logarithmic thresholds has length $b+o(1)$ in $y$, so it changes the total proportion by $O(b^3)+o(1)$. Replacing $(1-bZ)^{-1}(1-by)^{-1}$ by one costs $O(b^3)$ as well. Finally $1-Z+\sigma\le0$ when $Z\ge3$, since a greedy partial sum reaches one by the time it exceeds two. We obtain the stated expectation. Expanding $-\log(1-b)$ completes the proof.
+\end{proof}
+
+
+\section{Divisors for every upper argument}\label{app:transfer}
+
+Let $B=\lfloor K^b\rfloor$. For $K<k\le2K$ call an integer $n>k$ a gap if
+\[
+             \binom nk\ \text{has no divisor in }(n/B,n].
+\]
+Write $F_K(b)$ for the fraction of these $k$ for which there is no gap, so the divisor exists for \emph{every} $n>k$. We also consider the fraction $F_K^*(b)$ satisfying
+\[
+  \liminf_{x\to\infty}\frac{(\log x)^k}{x}
+       \#\{x/2<n\le x:n\text{ is a gap}\}=0.
+\]
+In this definition $K,k,B$ are fixed during the limit in $x$.
+
+\begin{theorem}\label{th:transfer}
+With $W=\log(1/b)$ and the notation of Appendix~\ref{app:constant}, for all sufficiently small fixed $b>0$,
+\[
+   F_K(b)\le F_K^*(b)\le E_K(b)
+           \le F_K(b)+O(b^3W^{12})+o_{K\to\infty}(1).
+\]
+In particular both the lower and upper limits as $K\to\infty$ of each of $F_K(b), F_K^*(b)$ are
+\[
+ b+\tfrac12 b^2 W+
+ b^2\left(\tfrac12+e^\gamma \E\left[\1_{Z\ge1}(1-Z+\sigma)_+\right]\right)
+     +O(b^3 W^{12}).
+\]
+\end{theorem}
+
+\begin{proof}
+The first inequality is immediate. The second uses the analytic estimates of \cite[\S\S6--10]{BNPZ} as in Corollary~\ref{cor:gap}. In detail, suppose $k$ has a cover. Then $2\le B\le k$ and Corollary~\ref{cor:prog} supplies exactly the progression needed in that proof. The parameter check there applies to every such $k,B$, with no further use of their construction. The restriction (6.1) of \cite{BNPZ} is an upper bound $k\le\delta\sqrt{\log\log x}$, met for all large $x$ at fixed $k$. The final estimate on p.~28 of that paper leaves at least $(1-O(1/k)-o_{x\to\infty}(1))S$ choices of $n$, with $S\gg_k x/(\log x)^k$ by their Proposition~6.1. Thus for every sufficiently large $k$ with a cover the displayed lower limit in $x$ is positive. Finitely many small $k$ are irrelevant, and we take $K$ large enough to exclude them.
+
+For the converse, first exclude $k<n<2k$. Indeed, if $a=n-k<B$, then $n/\gcd(n,a)>n/B$ divides $\binom na=\binom nk$. For $a\ge B$ we have $\exp((\log n)^{3/4})\le a<n/2$ once $K$ is sufficiently large in terms of $b$. By \cite[Theorem~1.2]{BNPZ} applied at $a$, there is then a divisor above $n(1-(\log n)^{-1/4})$ and at most $n$. Thus any gap satisfies $n\ge2k$.
+
+We now use only elementary necessary conditions for a single gap. Put
+\[
+                  c_i=(k-i)\binom ki=k\binom{k-1}i,\qquad 0\le i<k .
+\]
+The identity
+\[
+            c_i\binom nk=(n-i)\binom ni\binom{n-i-1}{k-i-1}
+\]
+shows that $(n-i)/\gcd(n-i,c_i)$ divides $\binom nk$. Thus at a gap
+\begin{equation}\label{eq:gapnecessary}
+           \gcd(n-i,c_i)\ \ge\ B(n-i)/n\ >\ B/2
+                      \qquad(0\le i<k).
+\end{equation}
+In particular
+\[
+       G_0=\gcd(n,k),\qquad G_1=\gcd(n-k+1,k)
+\]
+are both greater than $B/2$ and are coprime. If $k$ has a prime factor $p>4K/B$, one of these two divides $k/p<B/2$. This forbids a gap throughout this first obstruction, of proportion $-\log(1-b)+o(1)$ by \eqref{eq:mertens} and the prime number theorem. Replacing $2K/B$ by $4K/B$ costs $o(1)$ in the proportion.
+
+Now take $k-1=rT$ with $r>z$ prime and $T<B$ as in Appendix~\ref{app:constant}. Here $z=K^{b+b^5/2}$ and $r>2$. One of $n-1,n-k+2$, say $u$, is not divisible by $r$, since their difference is $k-3$ and $r\mid k-1$. Use $i=1$ or $k-2$ respectively in \eqref{eq:gapnecessary}. As $c_i=k(k-1)$ and $\gcd(k,k-1)=1$, we obtain
+\[
+        G_2=\gcd(u,k),\qquad G_2 T>B/2,\qquad G_0G_1G_2\mid 2k.
+\]
+For the last divisibility, $G_0G_1\mid k$, and $G_2$ is coprime to one of $G_0,G_1$ and has gcd at most two with the other, by the differences of the arguments modulo $k$.
+
+If $k=pqS$ as in \eqref{eq:boundary} with the revised $z$, then $ST<B/2$ precludes a gap. Indeed $S<B/2$ forces $G_0,G_1$ to use one each of $p,q$. Neither can then divide $G_2$, so $G_2\mid S$, a contradiction. This is the same triangular region as in Appendix~\ref{app:constant} and contributes $\tfrac12 b^2 W+O(b^3 W)+o(1)$.
+
+Finally consider $k=pS$ with $p>z$ prime and $S\ge B$ supported on primes up to $B$ as in that appendix. At most one of $G_0,G_1,G_2$ can contain $p$. Take $A$ to be one of $G_0,G_1$ free of $p$ and $R$ to be another of the three free of $p$. Then $A\mid S$, $AR\mid 2S$ and $RT>B/2$. Hence a gap requires a split
+\begin{equation}\label{eq:weaksplit}
+               S=AD,\qquad A>B/2,\qquad DT>B/4 .
+\end{equation}
+The changes by fixed factors here do not affect the limiting measure of impossible splits on $1\le\log_B S\le4$. Indeed the first cutoff is $1-\log_B2$ and the limiting compact set of subset sums almost surely misses one. Thus taking the least permitted subset sum has the same limit as before. The second cutoff is $1-\log_B4$, with null boundary by the continuous, independent limiting measure for $\log_B T$. By the calculation of Appendix~\ref{app:constant}, failure of \eqref{eq:weaksplit} in this range therefore contributes
+\[
+        e^\gamma b^2\E[\1_{Z\ge1}(1-Z+\sigma)_+]+O(b^3)+o(1).
+\]
+
+These three obstructions are disjoint, since in the last two cases every prime divisor of $k$ is at most $2K/B$. They give the lower estimate for $F_K(b)$ matching Theorem~\ref{th:constant} up to $O(b^3W^{12})+o(1)$, as required.
+\end{proof}
+
+
+\section*{Scope and acknowledgements}
+The existence and density of the covers are independent of the analytic sieve used to produce binomial coefficients with gaps. Appendices~\ref{app:secondary}--\ref{app:transfer} use the distributional input from \cite{Joint}. Lean verifies Theorem~\ref{th:lean} and the two arithmetic steps in \Sref{sec:capacity}. The exponent $24/5$, the density results and the analytic application are proved on paper only. No computational search is used. The optimal exponent for $m(B)$ remains open. OpenAI Codex was used as a research, proof development, verification and writing tool. The author is responsible for the statements and their interpretation.
+
+\begin{thebibliography}{99}
+\bibitem{BNPZ}
+H.~M.~Bui, S.~Naprienko, K.~Pratt and A.~Zaharescu.
+\href{https://arxiv.org/abs/2605.21221v3}{Binomial coefficients with divisors avoiding an interval}.
+arXiv:2605.21221v3, 30 September 2026.
+See especially \href{https://arxiv.org/pdf/2605.21221\#page=13}{Definition~5.3, Remark~5.4 and Proposition~5.5} and \S\S6--10.
+
+\bibitem{CL}
+Cameron-Lyons.
+\href{https://github.com/lefttosolve2/open-math-agents/pull/43989}{Erd\H{o}s problem 387, Schinzel variant}.
+Lean proof in Open Math Agents, pull request 43989, 28 November 2026.
+\href{https://lefttosolve.com/p/Erdos387.erdos_387.variants.schinzel}{Statement and verification record}.
+
+\bibitem{Ford}
+K.~Ford. \href{https://ford126.web.illinois.edu/Anatomy_lectnotes.pdf\#page=46}{Lecture notes on the anatomy of integers}. Chapter~3, Theorem~3.8, p.~42.
+
+\bibitem{GM}
+L.~Guth and J.~Maynard.
+\href{https://arxiv.org/pdf/2405.20552\#page=3}{New large value estimates for Dirichlet polynomials}.
+\href{https://doi.org/10.4007/annals.2026.203.2.6}{\emph{Ann. of Math.} 203 (2026), 623--675}. See Corollaries~1.3 and 1.4 of arXiv:2405.20552.
+
+\bibitem{Joint}
+OpenAI.
+\href{https://github.com/openai/math/blob/main/preprints/The-joint-Dickman-law-for-consecutive-integers-September-24-2026/paper.pdf}{The joint Dickman law for consecutive integers}.
+Preprint, 24 September 2026.
+See \href{https://mathcommunity.github.io/oai-math-revised/papers/The-joint-Dickman-law-for-consecutive-integers-September-24-2026/paper.pdf\#page=78}{\S11, p.~78, immediately after (11.1)}.
+
+\bibitem{MR}
+K.~Matom\"aki and M.~Radziwi\l\l.
+\href{https://arxiv.org/abs/1501.04585v4}{Multiplicative functions in short intervals}.
+\href{https://annals.math.princeton.edu/wp-content/uploads/annals-v183-n3-p06-p.pdf}{\emph{Ann. of Math.} 183 (2016), 1015--1056}. See Theorem~1.
+
+\bibitem{Sch}
+A.~Schinzel.
+\href{https://doi.org/10.4064/cm-5-2-198-204}{Sur un probl\`eme de P.~Erd\H{o}s}.
+\emph{Colloq. Math.} 5 (1958), 198--204.
+\end{thebibliography}
+\end{document}

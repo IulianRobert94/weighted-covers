@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "Please cite Iulian Robert Andrei. OpenAI Codex was used as a research, verification and writing tool."
+title: "Polynomial weights for restricted residue covers"
+authors:
+  - family-names: "Andrei"
+    given-names: "Iulian Robert"
+    affiliation: "Independent researcher, Bucharest, Romania"
+    email: "andreiiulianrobert@gmail.com"
+    website: "https://github.com/IulianRobert94"
+version: "1.0.0"
+repository-code: "https://github.com/IulianRobert94/weighted-covers"
+date-released: 2026-12-26

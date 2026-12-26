@@ -1,0 +1,44 @@
+def Weighted.smooth : Finset ℕ → ℕ → ℕ :=
+fun T j => ∏ p ∈ T, p ^ j.factorization p
+def Weighted.z : Finset ℕ → ℕ → ℕ :=
+fun T j => j / smooth T j
+def Weighted.weight : Finset ℕ → (ℕ → ℕ) → ℕ → ℕ :=
+fun T a j => z T j * ∏ p ∈ T with j % p = a p, p
+def Weighted.legal : ℕ → Finset ℕ → (ℕ → ℕ) → Prop :=
+fun k T a => ∀ p ∈ T, Nat.Prime p ∧ p ≤ k ∧ k % p < a p ∧ a p < p
+def Weighted.cover : ℕ → ℕ → Prop :=
+fun k B => ∃ T a, T.Nonempty ∧ legal k T a ∧ ∀ j ∈ Finset.Icc 1 k, B ≤ weight T a j
+def Weighted.leastLength : ℕ → ℕ :=
+fun B => sInf {k | cover k B}
+def Weighted.stretch : ℕ :=
+16 ^ 24
+def Weighted.deg : ℕ → ℕ :=
+fun F => 40 + 54 * F * (2 * (27 * F) + 100)
+Weighted.polynomial_cover_explicit : ∀ᶠ (B : ℕ) in Filter.atTop, ∃ k, B ≤ k ∧ k ≤ B ^ deg stretch ∧ cover k B
+Weighted.polynomial_cover : ∃ C, ∀ᶠ (B : ℕ) in Filter.atTop, ∃ k, B ≤ k ∧ k ≤ B ^ C ∧ cover k B
+Weighted.least_bounds_explicit :
+  ∀ᶠ (B : ℕ) in Filter.atTop, cover (leastLength B) B ∧ B ^ 2 ≤ leastLength B ∧ leastLength B ≤ B ^ deg stretch
+Weighted.bnpz_remark_5_4 :
+  ∃ C, ∀ᶠ (B : ℕ) in Filter.atTop, cover (leastLength B) B ∧ B ^ 2 ≤ leastLength B ∧ leastLength B ≤ B ^ C
+'Weighted.RecordInput.weighted_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Weighted.Regime.finish' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Weighted.square_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Weighted.polynomial_cover_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Weighted.polynomial_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Weighted.least_bounds_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Weighted.bnpz_remark_5_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+Weighted.Ends.quotient_dvd {n k i : ℕ} (hn : k ≤ n) (hi : i < k) : (n - i) / (n - i).gcd (Ends.coeff k i) ∣ n.choose k
+Weighted.Ends.gap_necessary {n k B i : ℕ} (hn : 2 * k ≤ n) (hi : i < k) (hB : 0 < B)
+  (gap : ∀ (d : ℕ), d ∣ n.choose k → d ≤ n → B * d ≤ n) : B < 2 * (n - i).gcd (Ends.coeff k i)
+Weighted.Ends.unique_slot {n k L p : ℕ} {s t : Ends.Slot} (hn : k ≤ n) (hk : 2 * L ≤ k) (hp : Nat.Prime p)
+  (hpL : 2 * L < p) (hs : s ∈ Ends.slots L) (ht : t ∈ Ends.slots L) (ds : p ∣ Ends.shared n k s)
+  (dt : p ∣ Ends.shared n k t) : s = t
+Weighted.Ends.valuation_bound {n k L p : ℕ} (hn : k ≤ n) (hk : 2 * L ≤ k) (hp : Nat.Prime p) (hpL : 2 * L < p) :
+  ∑ s ∈ Ends.slots L, (Ends.shared n k s).factorization p ≤ (k.descFactorial L).factorization p
+'Weighted.Ends.exchange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Weighted.Ends.quotient_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Weighted.Ends.gap_necessary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Weighted.Ends.shared_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Weighted.Ends.prime_source' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Weighted.Ends.unique_slot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Weighted.Ends.valuation_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
